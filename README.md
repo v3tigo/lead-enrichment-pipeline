@@ -1,52 +1,35 @@
 # AI Lead Enrichment & Personalized Outreach Pipeline
 
-Batch-enriches raw lead CSVs by scraping public company homepages, scoring ICP fit (0–100), identifying pain points, and generating personalized outreach drafts—exporting clean CSV + JSON artifacts via GitHub Actions.
+**Status:** working prototype.
 
+## Problem
+Sales teams spend hours researching each lead's company before writing outreach, and most generic messages get ignored.
+
+## Solution
+Batch-enrich a lead CSV by scraping each company's public homepage, score ICP fit from 0 to 100, identify likely pain points, and draft personalised outreach. Export clean CSV and JSON, run via GitHub Actions.
+
+## Stack
+Python, pytest, GitHub Actions, an LLM for scoring and drafting.
+
+## Setup
 ```bash
 pip install -e ".[dev]"
 pytest -v
 lead-enrich --input samples/leads.csv --dry-run
 ```
 
+## Demo
+1. Run `lead-enrich --input samples/leads.csv --dry-run`. The sample has two fake leads (`.example` domains).
+2. Open the exported CSV and JSON. Check each lead's ICP score, pain points and draft.
 
----
+*Video or screenshots: to be added.*
 
-## Demo (Dry-Run Output)
-
-**Command:**
-```bash
-PYTHONPATH=src python3 -m lead_enrich.cli --input samples/leads.csv --dry-run --no-web
-```
-
-**Captured Output (`output/enriched_leads.json` snippet):**
-```json
-[
-  {
-    "company": "SwiftShip Logistics",
-    "domain": "example.com",
-    "contact_name": "Amara Okafor",
-    "website_status": "skipped_dry_run",
-    "industry": "B2B Operations / Services",
-    "icp_fit_score": 86,
-    "tier": "tier_1_hot",
-    "pain_points": ["manual data entry", "slow client reporting"],
-    "personalized_subject": "Quick idea for SwiftShip Logistics's ops workflow",
-    "confidence": 0.89,
-    "mode": "dry_run"
-  }
-]
-```
-
-## Test Results
-
-**Command:** `PYTHONPATH=src pytest tests -v`
-```text
-tests/test_lead_enrich.py::test_html_to_text_strips_scripts PASSED [ 50%]
-tests/test_lead_enrich.py::test_dry_run_enrichment_pipeline PASSED [100%]
-2 passed in 0.30s
-```
+## Testing
+*Test results to be added after running `pytest -v`.*
 
 ## Limitations
-- **Static HTML Scraper:** Live scraping uses `requests` + HTML stripping; JavaScript-rendered SPAs or sites behind Cloudflare/bot protection will return limited text.
-- **No Automated Email Sending / CRM Sync:** Outputs enriched CSV and JSON artifacts for review; HubSpot/Salesforce/Gmail sending is intentionally decoupled to prevent accidental spam.
-- **Dry-Run Scoring:** `--dry-run` returns deterministic ICP scores for CI verification without calling an external LLM.
+- The sample has two fake leads, so it doesn't show performance at scale.
+- Scraping uses public homepages only. Sites that block scrapers or load content with JavaScript return little or nothing.
+- ICP scores are a rough guide to fit, not a validated predictor of sales.
+- Draft messages need a human to check facts and tone before sending.
+- Respect each site's terms and local rules on contacting people. Use test data only.
